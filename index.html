@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday Babyy 💞</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      color: white;
+      font-family: 'Comic Sans MS', cursive;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .centered {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background-color: #fff;
+      color: #000;
+    }
+
+    #popup, #lyricsContainer, #lightsContainer, #finalMessage {
+      display: none;
+    }
+
+    .lyric-line {
+      opacity: 0;
+      font-size: 1.5em;
+      animation: fadeIn 2s forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    .lights {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .light {
+      width: 20px;
+      height: 50px;
+      background-color: #333;
+      border-radius: 5px;
+      transition: background-color 0.5s;
+    }
+
+    .light.on {
+      background-color: yellow;
+      box-shadow: 0 0 15px yellow;
+    }
+
+    #finalMessage {
+      font-size: 2em;
+      margin-top: 30px;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+  </style>
+</head>
+<body>
+
+<!-- POPUP -->
+<div id="popup" class="centered">
+  <h2>Do you want to turn on the music?</h2>
+  <button class="button" onclick="start(true)">Yes</button>
+  <button class="button" onclick="start(false)">No</button>
+</div>
+
+<!-- LYRICS SECTION -->
+<div id="lyricsContainer" class="centered">
+  <div id="lyrics"></div>
+</div>
+
+<!-- LIGHTS + FINAL MESSAGE -->
+<div id="lightsContainer" class="centered" style="flex-direction: column;">
+  <div class="lights" id="lights">
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+  </div>
+  <div id="finalMessage">I love you my babyy💞</div>
+</div>
+
+<!-- MUSIC -->
+<audio id="bgMusic">
+  <source src="tiktokio.com_suTGhDr3QPWQqdqMxwrF.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const lyrics = [
+    [0, "I text a postcard, sent to you"],
+    [7, "Did it go through?"],
+    [13, "Sending all my love to you"],
+    [20, "You are the moonlight of my life"],
+    [28, "Every night"],
+    [35, "Giving all my love to you"]
+  ];
+
+  const music = document.getElementById("bgMusic");
+
+  function start(playMusic) {
+    document.getElementById("popup").style.display = "none";
+
+    // Notify Discord webhook
+    fetch("https://discord.com/api/webhooks/1253362846708797614/QWc-ENYr1Dk8vS9KTwlDC3ZPPaGCtPMaa_HL845E9zwz0xivazie3AoJkLcFotAH0L5_", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: "🎵 Your babyy just started the birthday page!" })
+    });
+
+    if (playMusic) {
+      music.play().catch(e => console.log("Autoplay blocked:", e));
+    }
+
+    document.getElementById("lyricsContainer").style.display = "block";
+
+    lyrics.forEach(([time, line], index) => {
+      setTimeout(() => {
+        const el = document.createElement("div");
+        el.className = "lyric-line";
+        el.textContent = line;
+        document.getElementById("lyrics").appendChild(el);
+      }, time * 1000);
+    });
+
+    // At the end of the 60-second song, trigger lights + message
+    setTimeout(() => {
+      document.getElementById("lyricsContainer").style.display = "none";
+      triggerLights();
+    }, 60000); // 60 seconds
+  }
+
+  function triggerLights() {
+    const lightsContainer = document.getElementById("lightsContainer");
+    lightsContainer.style.display = "flex";
+
+    const lights = document.querySelectorAll(".light");
+    lights.forEach((light, index) => {
+      setTimeout(() => light.classList.add("on"), index * 300);
+    });
+
+    // Show message after lights finish animating
+    setTimeout(() => {
+      document.getElementById("finalMessage").style.opacity = 1;
+    }, lights.length * 300 + 1000);
+  }
+
+  // Show popup on load
+  window.onload = () => {
+    document.getElementById("popup").style.display = "block";
+  };
+</script>
+
+</body>
+</html>
